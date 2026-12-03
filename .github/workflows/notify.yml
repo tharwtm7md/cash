@@ -1,0 +1,37 @@
+name: signals-notify
+
+on:
+  schedule:
+    - cron: '2-59/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 'Send a test message'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: signals-notify
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: notify/state.json
+          key: notify-state-${{ github.run_id }}
+          restore-keys: notify-state-
+      - name: Check signals and notify
+        run: node notify/notify.mjs
+        env:
+          TFS: '15m,1h,4h,1d'
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
+          TEST: ${{ inputs.test && '1' || '' }}
