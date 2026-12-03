@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إشارات PEPE و DOGE</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e1512">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الإشارات">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: عمود واحد على الموبايل، كارت لكل عملة، وتحتهم حاسبة رأس المال وسجل التجربة */
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --ink:#14201b; --muted:#5d6b64; --line:#d9e0dc;
+  --buy:#0b8f55; --buy-bg:#dff4e8; --wait:#a86d00; --wait-bg:#fbefd0; --sell:#c4372b; --sell-bg:#fbe0dc;
+  --accent:#1c5fd1;
+  --display:"Cairo",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1512; --surface:#16201b; --ink:#e6eee9; --muted:#8fa196; --line:#26342d;
+  --buy:#3ddc8c; --buy-bg:#12382a; --wait:#f1b84a; --wait-bg:#3a2c0e; --sell:#ff7a6b; --sell-bg:#401a16;
+  --accent:#6aa0ff; color-scheme:dark;}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--display);font-size:15px;line-height:1.6;
+  padding-block:max(16px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-bottom));
+  padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:22px;font-weight:800;margin:0}
+h2{font-size:17px;font-weight:800;margin:0}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.sub{color:var(--muted);font-size:13px;margin:0}
+.tf{display:flex;gap:6px}
+button{font:inherit;cursor:pointer}
+.tf button{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:4px 14px;border-radius:6px;font-family:var(--mono)}
+.tf button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.price{font-size:26px;font-weight:600}
+.chg{font-size:13px;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-weight:800}
+.badge i{width:10px;height:10px;border-radius:50%;background:currentColor;display:block}
+.buy{color:var(--buy);background:var(--buy-bg)} .wait{color:var(--wait);background:var(--wait-bg)} .sell{color:var(--sell);background:var(--sell-bg)}
+.reason{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.cell{border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.cell small{display:block;color:var(--muted);font-size:12px}
+.cell .num{font-size:13px;overflow-wrap:anywhere}
+.conds{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.conds li{display:flex;gap:8px;align-items:baseline;font-size:14px}
+.conds b{font-family:var(--mono);width:1.2em;text-align:center}
+.ok b{color:var(--buy)} .no b{color:var(--sell)}
+.trade{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.trade .cell.stop .num{color:var(--sell)} .trade .cell.tp .num{color:var(--buy)}
+.tgtbox{display:flex;gap:6px;align-items:center}
+.tgtbox input{padding:4px 8px;font-size:13px;color:var(--buy);font-weight:600}
+.trade .cell.stop .tgtbox input{color:var(--sell)}
+.rr{margin-top:2px}
+.btn{border:0;border-radius:8px;padding:10px 16px;font-weight:800;background:var(--accent);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);padding:6px 12px;font-weight:600}
+.btn.tiny{padding:2px 8px;font-size:12px;white-space:nowrap}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+input{font:inherit;font-family:var(--mono);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:560px}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+td input{width:120px;padding:3px 6px;font-size:13px}
+.pos{color:var(--buy)} .neg{color:var(--sell)}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.err{background:var(--sell-bg);color:var(--sell);padding:10px 14px;border-radius:8px;font-weight:600}
+.err[hidden]{display:none}
+footer{color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>إشارات PEPE و DOGE</h1>
+      <p class="sub" id="updated">جاري التحميل...</p>
+    </div>
+    <div class="tf" role="group" aria-label="الإطار الزمني" id="tf"></div>
+  </header>
+  <div class="err" id="err" hidden></div>
+  <section id="cards" style="display:contents"></section>
+
+  <section class="card">
+    <h2>حاسبة حجم الصفقة</h2>
+    <div class="form">
+      <label for="cap">رأس المال (USDT)<input id="cap" type="number" inputmode="decimal" min="1" value="1000"></label>
+    </div>
+    <p class="sub">تداول فوري من غير رافعة: كل صفقة بتدخل برأس المال كله، والوقف مجرد سعر بتخرج عنده. الربح والخسارة بالـUSDT = نسبة حركة السعر × رأس المال.</p>
+  </section>
+
+  <section class="card">
+    <h2>سجل التجربة (من غير فلوس)</h2>
+    <div class="stats" id="stats"></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>العملة</th><th>دخول</th><th>وقف</th><th>هدف</th><th>الحالة</th><th>النتيجة</th><th></th></tr></thead>
+      <tbody id="log"></tbody>
+    </table></div>
+    <p class="sub">الصفقة تتقفل لما السعر يلمس الوقف أو الهدف (بيتفحص بشموع 15 دقيقة مهما كان الإطار المختار). لو الاتنين في نفس الشمعة بنحسبها خسارة. تقدر تعدّل الوقف أو الهدف لأي صفقة مفتوحة من الجدول، والقيمة الجديدة بتتفحص من لحظة التعديل بس (مش بأثر رجعي). الوقف الجديد لازم يبقى أقل من السعر الحالي. السجل محفوظ في متصفحك بس.</p>
+  </section>
+
+  <footer>أداة تحليل مش نصيحة مالية. عملات الميم ممكن تنزل 50% في أيام. المؤشرات بتتأخر عن السعر، فمفيش إشارة مضمونة. متدخلش بفلوس مش بتتحمل خسارتها.</footer>
+</main>
+
+<script>
+//<core>
+function ema(v,p){const k=2/(p+1),out=new Array(v.length).fill(NaN);if(v.length<p)return out;
+  let prev=v.slice(0,p).reduce((a,b)=>a+b,0)/p;out[p-1]=prev;
+  for(let i=p;i<v.length;i++){prev=v[i]*k+prev*(1-k);out[i]=prev}return out}
+function sma(v,p){const out=new Array(v.length).fill(NaN);let s=0;
+  for(let i=0;i<v.length;i++){s+=v[i];if(i>=p)s-=v[i-p];if(i>=p-1)out[i]=s/p}return out}
+function rsi(v,p=14){const out=new Array(v.length).fill(NaN);if(v.length<=p)return out;
+  let g=0,l=0;for(let i=1;i<=p;i++){const d=v[i]-v[i-1];if(d>=0)g+=d;else l-=d}
+  g/=p;l/=p;out[p]=l===0?100:100-100/(1+g/l);
+  for(let i=p+1;i<v.length;i++){const d=v[i]-v[i-1];g=(g*(p-1)+Math.max(d,0))/p;l=(l*(p-1)+Math.max(-d,0))/p;
+    out[i]=l===0?100:100-100/(1+g/l)}return out}
+function atr(h,l,c,p=14){const out=new Array(c.length).fill(NaN);if(c.length<=p)return out;
+  const tr=[h[0]-l[0]];for(let i=1;i<c.length;i++)tr.push(Math.max(h[i]-l[i],Math.abs(h[i]-c[i-1]),Math.abs(l[i]-c[i-1])));
+  let a=tr.slice(1,p+1).reduce((x,y)=>x+y,0)/p;out[p]=a;
+  for(let i=p+1;i<c.length;i++){a=(a*(p-1)+tr[i])/p;out[i]=a}return out}
+
+// candles: [{t,o,h,l,c}] مقفولة بس
+function analyze(candles){
+  const c=candles.map(x=>x.c),h=candles.map(x=>x.h),l=candles.map(x=>x.l),n=c.length-1;
+  const e9=ema(c,9),e21=ema(c,21),e50=ema(c,50),e200=ema(c,200),s20=sma(c,20),s50=sma(c,50),r=rsi(c,14),a=atr(h,l,c,14);
+  const price=c[n];
+  let crossUp=false,crossDown=false;
+  for(let i=n-2;i<=n;i++){ if(e9[i-1]<=e21[i-1]&&e9[i]>e21[i])crossUp=true; if(e9[i-1]>=e21[i-1]&&e9[i]<e21[i])crossDown=true }
+  const up=e9[n]>e21[n],above50=price>e50[n],rsiOK=r[n]>=40&&r[n]<=66,rsiRising=r[n]>r[n-1],above200=isNaN(e200[n])?null:price>e200[n];
+  const conds=[
+    {ok:up,t:'EMA9 فوق EMA21 (زخم صاعد)'},
+    {ok:crossUp,t:'تقاطع صاعد حصل في آخر 3 شموع'},
+    {ok:above50,t:'السعر فوق EMA50'},
+    {ok:rsiOK,t:'RSI بين 40 و66 (مفيش تشبع)'},
+    {ok:rsiRising,t:'RSI طالع'},
+  ];
+  if(above200!==null)conds.push({ok:above200,t:'السعر فوق EMA200 (الاتجاه الكبير)'});
+  let status,reason;
+  if(r[n]>=70){status='sell';reason='RSI '+r[n].toFixed(0)+' يعني تشبع شرائي. احتمال تصحيح قريب، متدخلش جديد ولو معاك صفقة فكّر تأمّن ربح.'}
+  else if(crossDown||(!up&&!above50)){status='sell';reason='الزخم نازل: EMA9 تحت EMA21 والسعر تحت EMA50. خطر لو معاك صفقة، ومفيش دخول.'}
+  else if(crossUp&&above50&&rsiOK){status='buy';reason='EMA9 قطعت EMA21 لفوق والسعر فوق EMA50 وRSI صحي. إشارة شراء، ادخل بوقف الخسارة المحسوب.'}
+  else if(up&&above50){status='wait';reason='الاتجاه صاعد بس الإشارة مش طازة'+(r[n]>66?' وRSI بدأ يسخن':'')+'. استنى تراجع لحد EMA21 أو تقاطع جديد.'}
+  else if(r[n]<30){status='wait';reason='RSI تحت 30 (تشبع بيعي). استنى انعكاس واضح قبل أي دخول.'}
+  else{status='wait';reason='مفيش إجماع بين المؤشرات. الأفضل تستنى.'}
+  const A=a[n];
+  return {price,e9:e9[n],e21:e21[n],e50:e50[n],e200:e200[n],s20:s20[n],s50:s50[n],rsi:r[n],atr:A,
+    conds,status,reason,stop:price-1.5*A,target:price+2.25*A,crossUp,crossDown};
+}
+// نتيجة صفقة ورقية على شموع (الشمعة اللي فيها الاتنين تتحسب خسارة)
+// لو الهدف اتعدّل (tr.from) أو الوقف اتعدّل (tr.sfrom) الفحص بيبدأ من لحظة التعديل بس
+function resolveTrade(tr,candles){
+  const fromT=tr.from||tr.time,fromS=tr.sfrom||tr.time;
+  for(const k of candles){
+    if(k.t>=fromS&&k.l<=tr.stop)return {status:'loss',exit:tr.stop};
+    if(k.t>=fromT&&k.h>=tr.target)return {status:'win',exit:tr.target}}
+  return null}
+//</core>
+
+const COINS=[{sym:'PEPEUSDT',name:'PEPE'},{sym:'DOGEUSDT',name:'DOGE'}];
+const HOSTS=['https://api.binance.com','https://data-api.binance.vision'];
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let tf=store.get('tf','1h'),trades=store.get('trades',[]),lastData={};
+const stpOv={}; // وقف معدّل يدويًا لكل عملة
+const tgtOv={}; // هدف معدّل يدويًا لكل عملة (لو مفيش يبقى المتوقع التلقائي)
+
+function fmt(x){if(!isFinite(x))return '-';return x<0.001?x.toFixed(9):x<1?x.toFixed(6):x.toFixed(4)}
+function fmtQty(x){return isFinite(x)?Math.floor(x).toLocaleString('en-US'):'-'}
+// رأس المال (USDT)
+function getCap(){const v=+$('#cap').value;return v>0?v:0}
+// تداول فوري من غير رافعة: كل صفقة بتدخل برأس المال كله، والوقف مجرد سعر خروج
+function calcQty(cap,entry){return entry>0&&cap>0?cap/entry:0}
+async function api(path){let last;for(const h of HOSTS){try{const r=await fetch(h+path);if(r.ok)return await r.json();last=new Error('HTTP '+r.status)}catch(e){last=e}}throw last}
+
+async function loadCoin(c){
+  const [k,t]=await Promise.all([api(`/api/v3/klines?symbol=${c.sym}&interval=${tf}&limit=500`),api(`/api/v3/ticker/24hr?symbol=${c.sym}`)]);
+  const all=k.map(x=>({t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]}));
+  return {all,closed:all.slice(0,-1),live:+t.lastPrice,chg:+t.priceChangePercent,hi:+t.highPrice,lo:+t.lowPrice};
+}
+const LABEL={buy:'وقت شراء',wait:'انتظار',sell:'خطر بيع'};
+
+function curStop(sym){const d=lastData[sym];if(!d)return NaN;return stpOv[sym]!=null?stpOv[sym]:d.live-1.5*d.an.atr}
+function curTarget(sym){const d=lastData[sym];if(!d)return NaN;return tgtOv[sym]!=null?tgtOv[sym]:d.live+2.25*d.an.atr}
+function rrText(sym){
+  const d=lastData[sym];if(!d)return '';
+  const stop=curStop(sym),t=curTarget(sym);
+  if(!(t>d.live))return 'الهدف لازم يبقى أعلى من سعر الدخول';
+  if(!(stop<d.live&&stop>0))return 'الوقف لازم يبقى أقل من سعر الدخول';
+  return 'ربح/خسارة '+((t-d.live)/(d.live-stop)).toFixed(2)+' · +'+((t/d.live-1)*100).toFixed(2)+'%'}
+
+function render(){
+  const cap=getCap();
+  $('#cards').innerHTML=COINS.map(c=>{
+    const d=lastData[c.sym];if(!d)return '';
+    const a=d.an;
+    const open=trades.some(t=>t.sym===c.sym&&t.status==='open');
+    const edited=tgtOv[c.sym]!=null,stEdited=stpOv[c.sym]!=null,stp=curStop(c.sym);
+    return `<article class="card">
+      <div class="top">
+        <div><h2>${c.name}/USDT</h2><div class="price num">${fmt(d.live)}</div>
+          <div class="chg">24 ساعة: <span class="num ${d.chg>=0?'pos':'neg'}">${d.chg>=0?'+':''}${d.chg.toFixed(2)}%</span></div></div>
+        <span class="badge ${a.status}"><i></i>${LABEL[a.status]}</span>
+      </div>
+      <p class="reason">${a.reason}</p>
+      <ul class="conds">${a.conds.map(x=>`<li class="${x.ok?'ok':'no'}"><b>${x.ok?'✓':'✗'}</b>${x.t}</li>`).join('')}</ul>
+      <div class="grid">
+        <div class="cell"><small>RSI 14</small><span class="num">${a.rsi.toFixed(1)}</span></div>
+        <div class="cell"><small>EMA 9</small><span class="num">${fmt(a.e9)}</span></div>
+        <div class="cell"><small>EMA 21</small><span class="num">${fmt(a.e21)}</span></div>
+        <div class="cell"><small>EMA 50</small><span class="num">${fmt(a.e50)}</span></div>
+        <div class="cell"><small>EMA 200</small><span class="num">${fmt(a.e200)}</span></div>
+        <div class="cell"><small>MA 20</small><span class="num">${fmt(a.s20)}</span></div>
+        <div class="cell"><small>MA 50</small><span class="num">${fmt(a.s50)}</span></div>
+        <div class="cell"><small>ATR 14</small><span class="num">${fmt(a.atr)}</span></div>
+      </div>
+      <div class="trade">
+        <div class="cell"><small>دخول مقترح</small><span class="num">${fmt(d.live)}</span></div>
+        <div class="cell stop"><small>وقف الخسارة ${stEdited?'(معدّل)':'(المتوقع، عدّله براحتك)'}</small>
+          <div class="tgtbox"><input class="num" data-stp="${c.sym}" type="number" step="any" inputmode="decimal" value="${stp}" aria-label="وقف ${c.name}">
+          ${stEdited?`<button class="btn ghost tiny" data-stpreset="${c.sym}" title="ارجع للمتوقع">تلقائي</button>`:''}</div></div>
+        <div class="cell tp"><small>الهدف ${edited?'(معدّل)':'(المتوقع، عدّله براحتك)'}</small>
+          <div class="tgtbox"><input class="num" data-tgt="${c.sym}" type="number" step="any" inputmode="decimal" value="${curTarget(c.sym)}" aria-label="هدف ${c.name}">
+          ${edited?`<button class="btn ghost tiny" data-tgtreset="${c.sym}" title="ارجع للمتوقع">تلقائي</button>`:''}</div>
+          <small class="rr" id="rr-${c.sym}">${rrText(c.sym)}</small></div>
+        <div class="cell"><small>الكمية (رأس المال كله)</small><span class="num">${fmtQty(calcQty(cap,d.live))} ${c.name}</span>
+          <small class="rr">لو الوقف اتضرب: <span class="num neg">${(-(cap*(d.live-stp)/d.live)).toFixed(2)}</span> USDT</small></div>
+      </div>
+      <button class="btn" data-open="${c.sym}" ${open?'disabled':''}>${open?'فيه صفقة تجريبية مفتوحة':'سجّل صفقة تجريبية'}</button>
+    </article>`}).join('');
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openTrade(b.dataset.open));
+  renderLog();
+}
+function openTrade(sym){
+  const d=lastData[sym];if(!d)return;const A=d.an.atr;
+  const cap=getCap(),stop=curStop(sym);
+  const target=curTarget(sym);
+  if(!(stop<d.live&&stop>0)){const el=$('#rr-'+sym);if(el)el.textContent='الوقف لازم يبقى أقل من سعر الدخول';return}
+  if(!(target>d.live)){const el=$('#rr-'+sym);if(el)el.textContent='الهدف لازم يبقى أعلى من سعر الدخول';return}
+  trades.unshift({id:Date.now(),sym,entry:d.live,stop,target,time:Date.now(),status:'open',
+    cap,qty:calcQty(cap,d.live)});
+  delete tgtOv[sym];delete stpOv[sym];
+  store.set('trades',trades);render();
+}
+function closeTrade(id){
+  const t=trades.find(x=>x.id===id),d=t&&lastData[t.sym];if(!t||!d)return;
+  t.status='manual';t.exit=d.live;t.closed=Date.now();store.set('trades',trades);render();
+}
+function editTarget(id,val){
+  const t=trades.find(x=>x.id===id);if(!t||t.status!=='open')return;
+  const v=parseFloat(val);
+  if(isFinite(v)&&v>t.entry&&v!==t.target){t.target=v;t.from=Date.now();store.set('trades',trades)}
+  renderLog();
+}
+function editStop(id,val){
+  const t=trades.find(x=>x.id===id);if(!t||t.status!=='open')return;
+  const v=parseFloat(val),d=lastData[t.sym];
+  if(isFinite(v)&&v>0&&d&&v<d.live&&v!==t.stop){t.stop=v;t.sfrom=Date.now();store.set('trades',trades)}
+  renderLog();
+}
+function pnl(t){const p=t.status==='open'?(lastData[t.sym]?lastData[t.sym].live:t.entry):t.exit;return (p-t.entry)/t.entry*100}
+// الربح بالـUSDT = النسبة × رأس المال (الصفقات القديمة من غير cap بتاخد رأس المال الحالي)
+function usd(t){return pnl(t)/100*(t.cap||getCap())}
+const sg=(x,d=2)=>(x>=0?'+':'')+x.toFixed(d);
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
+function renderLog(){
+  const done=trades.filter(t=>t.status!=='open').sort((a,b)=>(a.closed||a.time)-(b.closed||b.time));
+  const ps=done.map(pnl),wins=ps.filter(p=>p>0),losses=ps.filter(p=>p<=0);
+  const total=ps.reduce((s,x)=>s+x,0),totalUsd=done.reduce((s,t)=>s+usd(t),0);
+  let cum=0,peak=0,dd=0;ps.forEach(p=>{cum+=p;peak=Math.max(peak,cum);dd=Math.max(dd,peak-cum)});
+  const coin=COINS.map(c=>{const s=done.filter(t=>t.sym===c.sym),sp=s.map(pnl);
+    return `<span>${c.name}: <b class="num">${s.length}</b> صفقة، <b class="num ${sp.reduce((a,b)=>a+b,0)>=0?'pos':'neg'}">${sg(sp.reduce((a,b)=>a+b,0))}%</b></span>`}).join('');
+  $('#stats').innerHTML=`<span>الصفقات المقفولة: <b class="num">${done.length}</b></span>
+    <span>نسبة النجاح: <b class="num">${done.length?Math.round(wins.length/done.length*100):0}%</b></span>
+    <span>إجمالي الربح/الخسارة: <b class="num ${totalUsd>=0?'pos':'neg'}">${sg(totalUsd)} USDT</b></span>
+    <span>مجموع النسب: <b class="num ${total>=0?'pos':'neg'}">${sg(total)}%</b></span>
+    <span>متوسط الربح: <b class="num pos">${sg(avg(wins))}%</b></span>
+    <span>متوسط الخسارة: <b class="num neg">${sg(avg(losses))}%</b></span>
+    <span>أكبر نزول: <b class="num neg">-${dd.toFixed(2)}%</b></span>
+    <span style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 18px">${coin}</span>`;
+  const S={open:'مفتوحة',win:'وصلت الهدف',loss:'ضربت الوقف',manual:'اتقفلت يدوي'};
+  $('#log').innerHTML=trades.length?trades.map(t=>{const p=pnl(t);
+    const tcell=t.status==='open'
+      ?`<input class="num" data-edit="${t.id}" type="number" step="any" inputmode="decimal" value="${t.target}" aria-label="تعديل الهدف">`
+      :`<span class="num">${fmt(t.target)}</span>`;
+    const scell=t.status==='open'
+      ?`<input class="num" data-editstop="${t.id}" type="number" step="any" inputmode="decimal" value="${t.stop}" aria-label="تعديل الوقف">`
+      :`<span class="num">${fmt(t.stop)}</span>`;
+    return `<tr><td>${t.sym.replace('USDT','')}</td><td class="num">${fmt(t.entry)}</td><td>${scell}</td><td>${tcell}</td>
+    <td>${S[t.status]}</td><td class="num ${p>=0?'pos':'neg'}">${p>=0?'+':''}${p.toFixed(2)}% (${sg(usd(t))} USDT)</td>
+    <td>${t.status==='open'?`<button class="btn ghost" data-close="${t.id}">قفل</button>`:''}</td></tr>`}).join('')
+    :'<tr><td colspan="7" style="color:var(--muted)">لسه مفيش صفقات. اضغط "سجّل صفقة تجريبية" لما تيجي إشارة.</td></tr>';
+  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeTrade(+b.dataset.close));
+  document.querySelectorAll('[data-edit]').forEach(i=>i.onchange=()=>editTarget(+i.dataset.edit,i.value));
+  document.querySelectorAll('[data-editstop]').forEach(i=>i.onchange=()=>editStop(+i.dataset.editstop,i.value));
+}
+async function refresh(){
+  try{
+    const res=await Promise.all(COINS.map(loadCoin));
+    COINS.forEach((c,i)=>{const r=res[i];r.an=analyze(r.closed);lastData[c.sym]=r});
+    // فحص الصفقات المفتوحة بشموع 15 دقيقة مهما كان الإطار المختار، عشان الوقف يتلقط في نفس اليوم
+    for(const t of trades.filter(x=>x.status==='open')){
+      const k=await api(`/api/v3/klines?symbol=${t.sym}&interval=15m&startTime=${t.time}&limit=1000`);
+      const o=resolveTrade(t,k.map(x=>({t:x[0],h:+x[2],l:+x[3]})));
+      if(o){t.status=o.status;t.exit=o.exit;t.closed=Date.now()}}
+    store.set('trades',trades);
+    $('#err').hidden=true;
+    $('#updated').textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG')+' · بيتحدث كل 30 ثانية';
+    // لو بتكتب في خانة هدف، منعيدش رسم الصفحة عشان متضيعش اللي كتبته
+    const ae=document.activeElement;
+    if(!(ae&&ae.matches&&ae.matches('[data-tgt],[data-edit],[data-stp],[data-editstop]')))render();
+  }catch(e){
+    $('#err').hidden=false;
+    $('#err').textContent='مش قادر أوصل لبايننس. افتح الصفحة من المتصفح مباشرة (مش من جوه معاينة)، وتأكد إن النت شغال.';
+  }
+}
+function buildTf(){
+  $('#tf').innerHTML=['15m','1h','4h','1d'].map(x=>`<button aria-pressed="${x===tf}" data-tf="${x}">${x}</button>`).join('');
+  document.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{tf=b.dataset.tf;store.set('tf',tf);buildTf();refresh()});
+}
+$('#cap').value=store.get('cap',1000);$('#cap').addEventListener('input',()=>{store.set('cap',getCap());render()});
+// الصفقات القديمة: نشيل أي cap قديم غلط ونثبّت رأس المال الحالي عليها مرة واحدة
+if(!store.get('migrated_fullcap',false)){
+  const c=getCap();trades.forEach(t=>{t.cap=c;t.qty=calcQty(c,t.entry)});
+  store.set('trades',trades);store.set('migrated_fullcap',true)}
+// تعديل الهدف في الكارت: بيحدّث نسبة الربح/الخسارة من غير ما يعيد رسم الكارت
+$('#cards').addEventListener('input',e=>{
+  const ds=e.target.dataset||{};
+  if(ds.tgt){const v=parseFloat(e.target.value);if(isNaN(v))delete tgtOv[ds.tgt];else tgtOv[ds.tgt]=v;
+    const el=$('#rr-'+ds.tgt);if(el)el.textContent=rrText(ds.tgt)}
+  else if(ds.stp){const v=parseFloat(e.target.value);if(isNaN(v))delete stpOv[ds.stp];else stpOv[ds.stp]=v;
+    const el=$('#rr-'+ds.stp);if(el)el.textContent=rrText(ds.stp)}});
+$('#cards').addEventListener('click',e=>{
+  const ds=e.target.dataset||{};
+  if(ds.tgtreset){delete tgtOv[ds.tgtreset];render()}
+  else if(ds.stpreset){delete stpOv[ds.stpreset];render()}});
+buildTf();renderLog();refresh();setInterval(refresh,30000);
+if('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
